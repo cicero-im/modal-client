@@ -14,6 +14,7 @@ from enum import Enum
 from pathlib import Path
 
 from modal.config import config, logger
+from security import safe_command
 
 CUDA_CHECKPOINT_PATH: str = config.get("cuda_checkpoint_path")
 
@@ -76,8 +77,7 @@ class CudaCheckpointProcess:
     def _execute_toggle_command(self):
         """Execute the cuda-checkpoint toggle command."""
         try:
-            subprocess.run(
-                [CUDA_CHECKPOINT_PATH, "--toggle", "--pid", str(self.pid)],
+            safe_command.run(subprocess.run, [CUDA_CHECKPOINT_PATH, "--toggle", "--pid", str(self.pid)],
                 check=True,
                 capture_output=True,
                 text=True,
@@ -90,8 +90,7 @@ class CudaCheckpointProcess:
     def refresh_state(self) -> None:
         """Refreshes the current CUDA checkpoint state for this process."""
         try:
-            result = subprocess.run(
-                [CUDA_CHECKPOINT_PATH, "--get-state", "--pid", str(self.pid)],
+            result = safe_command.run(subprocess.run, [CUDA_CHECKPOINT_PATH, "--get-state", "--pid", str(self.pid)],
                 check=True,
                 capture_output=True,
                 text=True,
@@ -132,8 +131,7 @@ class CudaCheckpointSession:
             pid = int(entry.name)
             try:
                 # Call cuda-checkpoint to check if this PID has a CUDA session
-                result = subprocess.run(
-                    [CUDA_CHECKPOINT_PATH, "--get-state", "--pid", str(pid)],
+                result = safe_command.run(subprocess.run, [CUDA_CHECKPOINT_PATH, "--get-state", "--pid", str(pid)],
                     capture_output=True,
                     text=True,
                     timeout=10,
